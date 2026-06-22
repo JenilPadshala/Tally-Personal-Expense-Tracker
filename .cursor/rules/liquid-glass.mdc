@@ -1,0 +1,28 @@
+---
+description: Liquid Glass design-system usage for SwiftUI views
+globs: Expense-Tracker/**/*.swift
+alwaysApply: false
+---
+
+# Liquid Glass
+
+Use Apple's native iOS 26 Liquid Glass APIs. Never hand-roll blur/material to fake glass.
+
+## Surfaces
+- Prefer the `GlassCard` wrapper or the `.glassRect(cornerRadius:tint:)` helper in `Design/GlassCard.swift` for custom surfaces.
+- Under the hood these use `glassEffect(_:in:)` with a `.rect(cornerRadius:)` shape.
+
+```swift
+// GOOD
+content.glassEffect(.regular, in: .rect(cornerRadius: 24))
+
+// BAD — faking glass
+content.background(.ultraThinMaterial).blur(radius: 8)
+```
+
+## Buttons
+- Use `.buttonStyle(.glass)` for secondary actions and `.buttonStyle(.glassProminent)` for primary actions.
+
+## Performance
+- Group adjacent glass elements in a `GlassEffectContainer` so they share one backdrop sample and avoid seams.
+- Use `.interactive()` only on controls the user directly touches, not on ambient/decorative glass.

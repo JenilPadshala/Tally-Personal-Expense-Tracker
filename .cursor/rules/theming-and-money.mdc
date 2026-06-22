@@ -1,0 +1,26 @@
+---
+description: Theming and money-handling rules for the app
+globs: Expense-Tracker/**/*.swift
+alwaysApply: false
+---
+
+# Theming & Money
+
+## Theming
+- Never hardcode accent colors in views. Read the accent from the injected `ThemeManager` (`@Environment(ThemeManager.self)`) and apply via `.tint(...)` or `theme.accentColor`.
+- Add new color themes as cases in the `AppTheme` enum (`Design/Theme.swift`), not inline.
+- Category colors are stored as hex strings on the model; render them with `Color(hex:)`.
+
+## Money
+- Always model monetary amounts as `Decimal`, never `Double` or `Float`.
+
+```swift
+// GOOD
+var amount: Decimal
+
+// BAD
+var amount: Double
+```
+
+- Format amounts for display through `CurrencyStore.format(_:)` so the user's selected currency is respected.
+- Only convert to `Double` at the boundary of Swift Charts (which requires `Plottable`), via `NSDecimalNumber(decimal:).doubleValue`.

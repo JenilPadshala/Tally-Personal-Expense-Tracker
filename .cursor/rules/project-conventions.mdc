@@ -1,0 +1,25 @@
+---
+description: Core project conventions for the Expense-Tracker iOS app
+alwaysApply: true
+---
+
+# Expense-Tracker Conventions
+
+## Stack
+- SwiftUI + SwiftData, iOS 26+ only. Do not introduce UIKit unless there is no SwiftUI equivalent.
+- Targets are configured with Xcode file-system synchronized groups, so new files placed under `Expense-Tracker/` are added to the target automatically. Do not hand-edit `project.pbxproj`.
+
+## Folder layout
+- `Models/` — one SwiftData `@Model` per file (`Expense`, `Category`, `Budget`, `RecurringRule`).
+- `Features/<Feature>/` — feature screens and their subviews (e.g. `Features/Expenses/`).
+- `Design/` — reusable UI + theming (`Theme`, `GlassCard`, `CategoryIcon`, color/date helpers).
+- `Services/` — non-UI logic (`RecurringEngine`, `DefaultData`).
+- `App/` — app shell (`RootTabView`).
+
+## SwiftData
+- Read with `@Query` inside views; write through `modelContext` and call `try? modelContext.save()` after mutations.
+- App-wide observable state (`ThemeManager`, `CurrencyStore`) uses `@Observable` and is injected via `.environment(...)`.
+
+## Style
+- Avoid force-unwraps (`!`); prefer optional binding and sensible defaults.
+- Keep views small and previewable — every screen should have a `#Preview` using an in-memory model container.
