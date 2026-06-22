@@ -19,6 +19,7 @@ struct Expense_TrackerApp: App {
             Category.self,
             Budget.self,
             RecurringRule.self,
+            PaymentMethod.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

@@ -20,6 +20,12 @@ struct ExpenseRow: View {
 
                 HStack(spacing: 6) {
                     Text(expense.category?.name ?? "Uncategorized")
+                    if let method = expense.paymentMethod {
+                        Text("·")
+                        Label(method.name, systemImage: method.symbolName)
+                            .labelStyle(.titleAndIcon)
+                            .foregroundStyle(Color(hex: method.colorHex))
+                    }
                     if expense.isRecurring {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.caption2)
@@ -27,6 +33,7 @@ struct ExpenseRow: View {
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
 
             Spacer()

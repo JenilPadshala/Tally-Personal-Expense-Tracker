@@ -14,6 +14,7 @@ final class Expense {
     var date: Date = Date()
     var notes: String = ""
     var category: Category?
+    var paymentMethod: PaymentMethod?
 
     /// True when this expense was generated from a `RecurringRule`.
     var isRecurring: Bool = false
@@ -27,6 +28,7 @@ final class Expense {
         date: Date = Date(),
         notes: String = "",
         category: Category? = nil,
+        paymentMethod: PaymentMethod? = nil,
         isRecurring: Bool = false,
         recurringRule: RecurringRule? = nil
     ) {
@@ -36,6 +38,7 @@ final class Expense {
         self.date = date
         self.notes = notes
         self.category = category
+        self.paymentMethod = paymentMethod
         self.isRecurring = isRecurring
         self.recurringRule = recurringRule
     }

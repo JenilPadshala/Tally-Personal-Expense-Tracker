@@ -39,6 +39,12 @@ struct SettingsView: View {
                         }
 
                         NavigationLink {
+                            PaymentMethodManagementView()
+                        } label: {
+                            Label("Payment Methods", systemImage: "creditcard")
+                        }
+
+                        NavigationLink {
                             RecurringRulesView()
                         } label: {
                             Label("Recurring Expenses", systemImage: "arrow.triangle.2.circlepath")
@@ -65,5 +71,5 @@ struct SettingsView: View {
     SettingsView()
         .environment(ThemeManager())
         .environment(CurrencyStore())
-        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self], inMemory: true)
+        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self, PaymentMethod.self], inMemory: true)
 }

@@ -124,5 +124,5 @@ struct CategoryEditorView: View {
 
 #Preview {
     CategoryEditorView()
-        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self], inMemory: true)
+        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self, PaymentMethod.self], inMemory: true)
 }

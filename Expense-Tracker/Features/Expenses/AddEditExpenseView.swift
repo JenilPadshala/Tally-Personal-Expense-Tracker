@@ -12,6 +12,7 @@ struct AddEditExpenseView: View {
     @Environment(CurrencyStore.self) private var currency
 
     @Query(sort: \Category.name) private var categories: [Category]
+    @Query(sort: \PaymentMethod.name) private var paymentMethods: [PaymentMethod]
 
     /// When non-nil, the form edits an existing expense; otherwise it creates one.
     private let existingExpense: Expense?
@@ -21,6 +22,7 @@ struct AddEditExpenseView: View {
     @State private var date: Date
     @State private var notes: String
     @State private var selectedCategory: Category?
+    @State private var selectedPaymentMethod: PaymentMethod?
     @State private var makeRecurring: Bool
     @State private var frequency: RecurrenceFrequency
 
@@ -31,6 +33,7 @@ struct AddEditExpenseView: View {
         _date = State(initialValue: expense?.date ?? Date())
         _notes = State(initialValue: expense?.notes ?? "")
         _selectedCategory = State(initialValue: expense?.category)
+        _selectedPaymentMethod = State(initialValue: expense?.paymentMethod)
         _makeRecurring = State(initialValue: false)
         _frequency = State(initialValue: .monthly)
     }
@@ -61,6 +64,10 @@ struct AddEditExpenseView: View {
 
                 Section("Category") {
                     categoryPicker
+                }
+
+                Section("Payment") {
+                    paymentPicker
                 }
 
                 Section("Notes") {
@@ -135,6 +142,42 @@ struct AddEditExpenseView: View {
         .buttonStyle(.plain)
     }
 
+    private var paymentPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(paymentMethods) { method in
+                    paymentChip(method)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+    }
+
+    private func paymentChip(_ method: PaymentMethod) -> some View {
+        let isSelected = selectedPaymentMethod?.persistentModelID == method.persistentModelID
+        return Button {
+            selectedPaymentMethod = isSelected ? nil : method
+        } label: {
+            VStack(spacing: 6) {
+                CategoryIcon(symbolName: method.symbolName, colorHex: method.colorHex, size: 44)
+                Text(method.name)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+            }
+            .frame(width: 72)
+            .padding(.vertical, 8)
+            .overlay {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(Color(hex: method.colorHex), lineWidth: 2)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     private func save() {
         guard let amount else { return }
         let trimmedTitle = title.trimmingCharacters(in: .whitespaces)
@@ -145,13 +188,15 @@ struct AddEditExpenseView: View {
             existingExpense.date = date
             existingExpense.notes = notes
             existingExpense.category = selectedCategory
+            existingExpense.paymentMethod = selectedPaymentMethod
         } else {
             let expense = Expense(
                 title: trimmedTitle,
                 amount: amount,
                 date: date,
                 notes: notes,
-                category: selectedCategory
+                category: selectedCategory,
+                paymentMethod: selectedPaymentMethod
             )
             modelContext.insert(expense)
 
@@ -178,5 +223,5 @@ struct AddEditExpenseView: View {
 #Preview {
     AddEditExpenseView()
         .environment(CurrencyStore())
-        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self], inMemory: true)
+        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self, PaymentMethod.self], inMemory: true)
 }

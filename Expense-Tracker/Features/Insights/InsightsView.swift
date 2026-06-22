@@ -31,6 +31,7 @@ struct InsightsView: View {
                         VStack(spacing: 18) {
                             monthSelector
                             categoryBreakdownCard
+                            paymentBreakdownCard
                             trendCard
                         }
                         .padding()
@@ -128,6 +129,41 @@ struct InsightsView: View {
         }
     }
 
+    // MARK: Payment method breakdown (bars)
+
+    private var paymentBreakdownCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 14) {
+                cardTitle("By Payment Method", systemImage: "creditcard.fill")
+
+                if paymentTotals.isEmpty {
+                    Text("No spending this month.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 30)
+                } else {
+                    Chart(paymentTotals) { slice in
+                        BarMark(
+                            x: .value("Spent", slice.plotAmount),
+                            y: .value("Method", slice.name)
+                        )
+                        .cornerRadius(6)
+                        .foregroundStyle(slice.color)
+                        .annotation(position: .trailing, alignment: .leading) {
+                            Text(currency.format(slice.amount))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(height: CGFloat(paymentTotals.count) * 44 + 20)
+                    .chartXAxis(.hidden)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     // MARK: Trend (bars over months)
 
     private var trendCard: some View {
@@ -196,6 +232,17 @@ struct InsightsView: View {
             .sorted { $0.amount > $1.amount }
     }
 
+    private var paymentTotals: [CategorySlice] {
+        let groups = Dictionary(grouping: monthExpenses) { $0.paymentMethod?.name ?? "Unspecified" }
+        return groups
+            .map { name, items in
+                let total = items.reduce(Decimal.zero) { $0 + $1.amount }
+                let hex = items.first?.paymentMethod?.colorHex ?? "#8E8E93"
+                return CategorySlice(id: name, name: name, amount: total, color: Color(hex: hex))
+            }
+            .sorted { $0.amount > $1.amount }
+    }
+
     struct MonthPoint: Identifiable {
         let id: Date
         let label: String
@@ -222,5 +269,5 @@ struct InsightsView: View {
     InsightsView()
         .environment(ThemeManager())
         .environment(CurrencyStore())
-        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self], inMemory: true)
+        .modelContainer(for: [Expense.self, Category.self, Budget.self, RecurringRule.self, PaymentMethod.self], inMemory: true)
 }
