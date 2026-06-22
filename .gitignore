@@ -1,0 +1,4 @@
+.cursor/
+.vscode/
+buildServer.json
+.DS_Store
